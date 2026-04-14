@@ -9,12 +9,16 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.IBinder
+import android.view.Menu
+import android.view.MenuItem
+
 import android.widget.Button
 
 class MainActivity : AppCompatActivity() {
     lateinit var timerTextView : TextView
     lateinit var timeBinder : TimerService.TimerBinder
     var isConnected = false
+    private var menu: Menu? = null
 
     val timerHandler = Handler(Looper.getMainLooper()) {
         timerTextView.text = it.what.toString()
@@ -49,28 +53,41 @@ class MainActivity : AppCompatActivity() {
         )
 
         timerTextView.text = 99.toString()
+    }
 
-        findViewById<Button>(R.id.startButton).setOnClickListener {
-            if (isConnected && timeBinder.paused) {
-                timeBinder.start(timerTextView.text.toString().toInt())
-                findViewById<Button>(R.id.startButton).text = "Resume"
-            }
-            if (isConnected && !timeBinder.paused) {
-                if (findViewById<Button>(R.id.startButton).text == "Pause"){
-                    timeBinder.pause()
-                    findViewById<Button>(R.id.startButton).text = "Resume"
-                }
-                else {
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        this.menu = menu
+        menuInflater.inflate(R.menu.main, menu)
+        return super.onCreateOptionsMenu(menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean{
+        when (item.itemId) {
+            R.id.actionStartButton -> {
+                if (isConnected && timeBinder.paused) {
                     timeBinder.start(timerTextView.text.toString().toInt())
-                    findViewById<Button>(R.id.startButton).text = "Pause"
+                    menu?.findItem(R.id.actionStartButton)?.title = "Resume"
+                }
+                if (isConnected && !timeBinder.paused) {
+                    if (menu?.findItem(R.id.actionStartButton)?.title == "Pause"){
+                        timeBinder.pause()
+                        menu?.findItem(R.id.actionStartButton)?.title = "Resume"
+                    }
+                    else {
+                        menu?.findItem(R.id.actionStopButton)?.title = "Reset"
+                        timeBinder.start(timerTextView.text.toString().toInt())
+                        menu?.findItem(R.id.actionStartButton)?.title = "Pause"
+                    }
                 }
             }
-        }
 
-        
-        findViewById<Button>(R.id.stopButton).setOnClickListener {
-            timeBinder.stop()
-            findViewById<Button>(R.id.startButton).text = "Start"
+            R.id.actionStopButton -> {
+                timeBinder.stop()
+                menu?.findItem(R.id.actionStartButton)?.title = "Start"
+                menu?.findItem(R.id.actionStopButton)?.title = "Stop"
+                timerTextView.text = 99.toString()
+            }
         }
+        return super.onOptionsItemSelected(item)
     }
 }
