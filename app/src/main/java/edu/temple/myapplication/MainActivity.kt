@@ -48,22 +48,29 @@ class MainActivity : AppCompatActivity() {
             BIND_AUTO_CREATE
         )
 
+        timerTextView.text = 99.toString()
+
         findViewById<Button>(R.id.startButton).setOnClickListener {
-            if (isConnected && !timeBinder.paused) {
-                timeBinder.start (99)
-                findViewById<Button>(R.id.startButton).text = "Pause"
-                timeBinder.pause()
-                findViewById<Button>(R.id.startButton).text = "Start"
-            }
-            if(timeBinder.paused) {
+            if (isConnected && timeBinder.paused) {
                 timeBinder.start(timerTextView.text.toString().toInt())
-                findViewById<Button>(R.id.startButton).text = "Pause"
+                findViewById<Button>(R.id.startButton).text = "Resume"
+            }
+            if (isConnected && !timeBinder.paused) {
+                if (findViewById<Button>(R.id.startButton).text == "Pause"){
+                    timeBinder.pause()
+                    findViewById<Button>(R.id.startButton).text = "Resume"
+                }
+                else {
+                    timeBinder.start(timerTextView.text.toString().toInt())
+                    findViewById<Button>(R.id.startButton).text = "Pause"
+                }
             }
         }
 
         
         findViewById<Button>(R.id.stopButton).setOnClickListener {
             timeBinder.stop()
+            findViewById<Button>(R.id.startButton).text = "Start"
         }
     }
 }
